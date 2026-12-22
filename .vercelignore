@@ -1,0 +1,15 @@
+node_modules
+dist
+test-results
+playwright-report
+.env*
+*.log
+tests
+e2e
+docs
+scripts
+supabase_schema.sql
+README.md
+playwright.config.js
+
+.preview/
