@@ -150,7 +150,7 @@ export function Modal({
 export function WhatsApp({ phone, text, children }) {
   return (
     <a
-      className="outline"
+      className="whatsapp-btn"
       target="_blank"
       rel="noopener noreferrer"
       href={"https://wa.me/91" + phone + "?text=" + encodeURIComponent(text)}
@@ -210,7 +210,7 @@ export function Price({ items, members, mode, lab: propLab }) {
         {money(subtotal)}
       </div>
       {!!discount && (
-        <div className="between teal">
+        <div className="between kesariya">
           <span>Family discount ({percent}%)</span>−{money(discount)}
         </div>
       )}

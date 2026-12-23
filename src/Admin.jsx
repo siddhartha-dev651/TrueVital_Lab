@@ -138,7 +138,7 @@ function Login({ onAuth, notify }) {
         </h2>
         {confirmationMsg && (
           <div className="hint stack" role="status">
-            <b className="row teal">
+            <b className="row kesariya">
               <MailCheck />
               Email confirmation required
             </b>
@@ -344,7 +344,7 @@ function Onboarding({ user, onDone, onSignOut, notify }) {
                 />
               </label>
             </div>
-            <small className="teal">
+            <small className="kesariya">
               Public booking link preview: <b>{previewUrl}</b>
             </small>
             <div className="pair">
@@ -515,7 +515,7 @@ function Metrics() {
     <div className="metrics">
       {metrics.map(([Icon, label, n], i) => (
         <div key={label} className="card">
-          <Icon className={i === 4 && n ? "red" : "teal"} />
+          <Icon className={i === 4 && n ? "red" : "kesariya"} />
           <h2>{n}</h2>
           <p>{label}</p>
         </div>
@@ -589,7 +589,7 @@ function Job({ b, collector, show }) {
     <article className="card stack job">
       <div className="between flex-wrap">
         <div>
-          <small className="teal">{b.booking_code || b.id}</small>
+          <small className="kesariya">{b.booking_code || b.id}</small>
           <h3>
             {b.name} {b.age != null && " · " + b.age + " " + b.gender}
           </h3>
@@ -904,7 +904,7 @@ function Team() {
         <h2>Team / Collectors</h2>
         <p>Active staff and field phlebotomists for {lab.lab_name}.</p>
         {members.map((m) => (
-          <div className="between border-b border-slate-200 pb-2" key={m.id}>
+          <div className="between border-b border-orange-100 pb-2" key={m.id}>
             <div>
               <b>{m.display_name}</b>
               <p>{m.email || m.phone || m.user_id}</p>
@@ -962,7 +962,7 @@ function Team() {
               <h3>Generated Invites</h3>
               {invites.map((inv) => (
                 <div
-                  className="between flex-wrap border-b border-slate-200 pb-3 gap-2"
+                  className="between flex-wrap border-b border-orange-100 pb-3 gap-2"
                   key={inv.id}
                 >
                   <div>
@@ -987,7 +987,7 @@ function Team() {
                         Copy
                       </button>
                       <a
-                        className="outline"
+                        className="whatsapp-btn"
                         target="_blank"
                         rel="noopener noreferrer"
                         href={

@@ -88,7 +88,7 @@ export function Family({ value, set, people, edit, remember, keep }) {
           )}
           {people.length > 1 && (
             <details>
-              <summary className="cursor-pointer teal">
+              <summary className="cursor-pointer kesariya">
                 Edit tests ({p.ids.length})
               </summary>
               <TestPicker ids={p.ids} set={(ids) => change(i, { ids })} />

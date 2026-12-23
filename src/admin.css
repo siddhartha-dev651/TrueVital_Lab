@@ -1,3 +1,12 @@
+.admin .top > .wrap {
+  min-height: 72px;
+  height: auto;
+  padding-block: 10px;
+  gap: 12px;
+}
+.admin .switch button {
+  white-space: nowrap;
+}
 .admin main {
   padding: 28px max(env(safe-area-inset-right), 0px) calc(90px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left), 0px);
   gap: 24px;
@@ -39,7 +48,7 @@
   font-size: 13px;
 }
 .red {
-  color: #bb253b;
+  color: var(--danger);
 }
 .adminTabs {
   display: flex;
@@ -50,10 +59,11 @@
   padding: 14px 21px;
   border-bottom: 3px solid transparent;
   font-weight: 750;
+  color: var(--muted);
 }
 .adminTabs [aria-pressed="true"] {
-  color: var(--teal);
-  border-color: var(--teal);
+  color: var(--kesariya);
+  border-color: var(--accent);
 }
 .filters select {
   max-width: 220px;
@@ -68,9 +78,15 @@
   overflow-wrap: anywhere;
 }
 .fields .icon {
-  background: #edf9f8;
-  color: var(--teal);
+  background: var(--kesariya-soft);
+  color: var(--kesariya);
+  border: 1px solid var(--kesariya-border);
   padding: 11px;
+}
+.bill {
+  border-top: 5px solid var(--accent);
+  padding-top: 18px;
+  background: #ffffff;
 }
 .admin table {
   text-align: left;
@@ -108,17 +124,17 @@
 }
 .standee {
   background: white;
-  border: 2px solid #cde9e4;
+  border: 2px solid var(--kesariya-border);
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 12px 30px #0f766e14;
+  box-shadow: 0 12px 30px #ea580c18;
   text-align: center;
 }
 .standeeHead {
   background: var(--accent);
   color: white;
   padding: 24px 20px 20px;
-  border-bottom: 5px solid var(--teal);
+  border-bottom: 5px solid var(--kesariya);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -129,7 +145,7 @@
   font-size: 24px;
 }
 .standeeHead small {
-  color: #e6fffb;
+  color: #fff7ed;
 }
 .standeeLogo {
   width: 58px;
@@ -153,7 +169,7 @@
 }
 .qrFrame {
   padding: 14px;
-  border: 2px solid #99dcd3;
+  border: 2px solid var(--kesariya-bright);
   border-radius: 18px;
   background: white;
 }
@@ -163,7 +179,7 @@
   justify-content: center;
   gap: 7px;
   background: #fef2f2;
-  color: #b91c1c;
+  color: #dc2626;
   border: 1px solid #fecaca;
   border-radius: 999px;
   padding: 7px 14px;
@@ -178,10 +194,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #0f172a;
+  color: #1c1917;
 }
 .standeeUrl {
-  color: var(--teal);
+  color: var(--kesariya);
   font-weight: 700;
   word-break: break-all;
 }
@@ -218,8 +234,32 @@
   .admin .switch {
     width: 100%;
   }
+  .admin .switch button {
+    white-space: normal;
+  }
   .admin .top .badge {
     display: none;
+  }
+  .admin .top .brand {
+    font-size: 18px;
+  }
+  .admin .top .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  .admin .top .row {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .admin .top a.outline span {
+    display: none;
+  }
+  .admin .top a.outline {
+    padding: 8px 10px;
+  }
+  .admin .top button.icon {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 }
 @media print {
@@ -239,7 +279,7 @@
     max-width: 145mm;
     margin: 8mm auto;
     box-shadow: none !important;
-    border: 2px solid #0d9488 !important;
+    border: 2px solid #ea580c !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -277,6 +317,10 @@
   .bill {
     font-size: 10pt;
     overflow-wrap: anywhere;
+    border-top: 5px solid #ea580c !important;
+    padding-top: 4mm !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .bill .brand {
     font-size: 16pt;

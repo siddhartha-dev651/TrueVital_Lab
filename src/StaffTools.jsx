@@ -48,7 +48,7 @@ export function Batches({ kit }) {
         </div>
       ))}
       <details>
-        <summary className="teal cursor-pointer">Add batch</summary>
+        <summary className="kesariya cursor-pointer">Add batch</summary>
         <form
           className="stack mt-3"
           onSubmit={(e) => {
@@ -107,7 +107,7 @@ export function Audit() {
       />
       {rows.length === 0 && <p>No matching events.</p>}
       {rows.map((r) => (
-        <div key={r.id} className="border-b border-slate-200 pb-3 break-words">
+        <div key={r.id} className="border-b border-orange-100 pb-3 break-words">
           <div className="between flex-wrap">
             <b>
               {r.actor} · {r.entity}

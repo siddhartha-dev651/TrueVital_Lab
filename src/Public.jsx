@@ -463,7 +463,7 @@ function Storefront() {
                     : "tests"}
               </b>
               {smart && (
-                <small className="purple">
+                <small className="saffron">
                   {!q
                     ? "Smart Finder · Enter test names"
                     : !result
@@ -521,7 +521,7 @@ function Storefront() {
             <div className="row flex-wrap">{nav}</div>
             <Link to="/admin">Staff Login</Link>
           </div>
-          <div className="between flex-wrap border-t border-slate-200 pt-4">
+          <div className="between flex-wrap border-t border-orange-100 pt-4">
             <small>
               {lab.address}
               {lab.city ? ", " + lab.city : ""}
@@ -561,7 +561,7 @@ function Storefront() {
               <ul>
                 {modal.test.included.map((x) => (
                   <li className="row py-1" key={x}>
-                    <Check className="teal" />
+                    <Check className="kesariya" />
                     {x}
                   </li>
                 ))}
@@ -637,7 +637,7 @@ export default function Public({ notify }) {
   if (state.status === "error")
     return (
       <main className="center min-h-screen stack pad">
-        <Building2 size={44} className="teal" />
+        <Building2 size={44} className="kesariya" />
         <h2>Couldn’t load this lab</h2>
         <p>{state.error}</p>
         <div className="row">

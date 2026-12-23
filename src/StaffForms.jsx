@@ -1,7 +1,7 @@
 import { SlotPicker } from "./Scheduling";
 import { useState, useEffect, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Printer, Mic, Sparkles } from "lucide-react";
+import { Printer, Mic, Sparkles, CheckCircle2 } from "lucide-react";
 import {
   useLab,
   useTask,
@@ -90,11 +90,16 @@ export function Bill({ b, close }) {
           </div>
         ))}
         <Price items={b.items} members={b.members} mode={b.mode} lab={lab} />
-        <b>{b.paid ? "Paid via " + b.payment : "Payment pending"}</b>
+        <b className={b.paid ? "row success" : ""}>
+          {b.paid && <CheckCircle2 />}
+          {b.paid ? "Paid via " + b.payment : "Payment pending"}
+        </b>
         <div className="text-center">
           <QRCodeSVG
             className="mx-auto"
             value={upi}
+            fgColor="#111827"
+            bgColor="#FFFFFF"
             level="M"
             marginSize={4}
             size={180}

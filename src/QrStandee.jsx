@@ -114,24 +114,24 @@ export default function QrStandee() {
       const ctx = canvas.getContext("2d");
 
       // Background
-      ctx.fillStyle = "#f2fbf9";
+      ctx.fillStyle = "#FFFBF5";
       ctx.fillRect(0, 0, W, H);
 
       // Card container
       roundRect(ctx, 56, 56, W - 112, H - 112, 42);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#FFFFFF";
       ctx.fill();
       ctx.lineWidth = 4;
-      ctx.strokeStyle = "#cde9e4";
+      ctx.strokeStyle = "#FED7AA";
       ctx.stroke();
 
-      // Top accent header band
+      // Top Kesariya accent header band
       ctx.save();
       roundRect(ctx, 56, 56, W - 112, 270, 42);
       ctx.clip();
-      ctx.fillStyle = "#0d9488";
+      ctx.fillStyle = "#EA580C";
       ctx.fillRect(56, 56, W - 112, 270);
-      ctx.fillStyle = "#087f75";
+      ctx.fillStyle = "#C2410C";
       ctx.fillRect(56, 304, W - 112, 22);
       ctx.restore();
 
@@ -140,7 +140,7 @@ export default function QrStandee() {
       try {
         const img = await loadImage(logoSrc);
         roundRect(ctx, W / 2 - 58, 92, 116, 116, 26);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#FFFFFF";
         ctx.fill();
         ctx.drawImage(img, W / 2 - 46, 104, 92, 92);
         logoDrawn = true;
@@ -149,9 +149,9 @@ export default function QrStandee() {
       }
       if (!logoDrawn) {
         roundRect(ctx, W / 2 - 58, 92, 116, 116, 26);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = "#FFFFFF";
         ctx.fill();
-        ctx.fillStyle = "#0d9488";
+        ctx.fillStyle = "#EA580C";
         ctx.font = "800 50px Manrope, Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -165,7 +165,7 @@ export default function QrStandee() {
       }
 
       // Lab Name
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "center";
       ctx.textBaseline = "alphabetic";
       ctx.font = "800 52px Manrope, Arial, sans-serif";
@@ -173,7 +173,7 @@ export default function QrStandee() {
       ctx.fillText(nameLines[0] || lab.lab_name, W / 2, 270);
 
       // Headline
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = "#1C1917";
       ctx.font = "800 44px Manrope, Arial, sans-serif";
       const headLines = wrapLines(
         ctx,
@@ -184,7 +184,7 @@ export default function QrStandee() {
       headLines.forEach((line, i) => ctx.fillText(line, W / 2, 412 + i * 56));
 
       // Sub-note
-      ctx.fillStyle = "#475569";
+      ctx.fillStyle = "#57534E";
       ctx.font = "600 26px Manrope, Arial, sans-serif";
       ctx.fillText(
         lab.tagline || "Instant rates, home slots & direct PDF report tracking",
@@ -192,51 +192,51 @@ export default function QrStandee() {
         526,
       );
 
-      // QR frame
+      // QR frame (pure black matrix on pure white for 100% reliable scanning)
       const qrBox = 540;
       const qrX = (W - qrBox) / 2;
       const qrY = 566;
       roundRect(ctx, qrX, qrY, qrBox, qrBox, 32);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#FFFFFF";
       ctx.fill();
       ctx.lineWidth = 4;
-      ctx.strokeStyle = "#99dcd3";
+      ctx.strokeStyle = "#F97316";
       ctx.stroke();
 
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(sourceQr, qrX + 34, qrY + 34, qrBox - 68, qrBox - 68);
       ctx.imageSmoothingEnabled = true;
 
-      // Explicit Not-a-UPI warning pill
+      // Explicit Not-a-UPI warning pill (semantic red)
       roundRect(ctx, W / 2 - 330, 1142, 660, 68, 34);
-      ctx.fillStyle = "#fef2f2";
+      ctx.fillStyle = "#FEF2F2";
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = "#fecaca";
+      ctx.strokeStyle = "#FECACA";
       ctx.stroke();
-      ctx.fillStyle = "#b91c1c";
+      ctx.fillStyle = "#DC2626";
       ctx.font = "800 26px Manrope, Arial, sans-serif";
       ctx.fillText("BOOKING QR ONLY · NOT A UPI PAYMENT QR", W / 2, 1185);
 
       // Contact info
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = "#1C1917";
       ctx.font = "800 38px Manrope, Arial, sans-serif";
       ctx.fillText("Call / WhatsApp: +91 " + phone, W / 2, 1280);
 
       if (lab.address || lab.city) {
-        ctx.fillStyle = "#526278";
+        ctx.fillStyle = "#57534E";
         ctx.font = "600 26px Manrope, Arial, sans-serif";
         const addr = [lab.address, lab.city].filter(Boolean).join(", ");
         const addrLines = wrapLines(ctx, addr, W - 200, 1);
         ctx.fillText(addrLines[0], W / 2, 1328);
       }
 
-      ctx.fillStyle = "#087f75";
+      ctx.fillStyle = "#C2410C";
       ctx.font = "700 24px Manrope, Arial, sans-serif";
       const urlLines = wrapLines(ctx, bookingUrl, W - 180, 1);
       ctx.fillText(urlLines[0], W / 2, 1386);
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#78716C";
       ctx.font = "600 20px Manrope, Arial, sans-serif";
       ctx.fillText(
         "Direct PDF report delivery only · Powered by TruVitals",
@@ -301,7 +301,7 @@ export default function QrStandee() {
             Copy Link
           </button>
           <a
-            className="outline"
+            className="whatsapp-btn"
             target="_blank"
             rel="noopener noreferrer"
             href={"https://wa.me/?text=" + encodeURIComponent(shareMessage)}
@@ -365,6 +365,8 @@ export default function QrStandee() {
             <QRCodeCanvas
               ref={qrCanvasRef}
               value={bookingUrl}
+              fgColor="#111827"
+              bgColor="#FFFFFF"
               size={640}
               level="H"
               marginSize={2}
@@ -386,7 +388,7 @@ export default function QrStandee() {
             )}
             <small className="standeeUrl">{bookingUrl}</small>
           </div>
-          <small className="text-slate-400">
+          <small className="text-stone-500">
             Direct PDF report delivery only · Powered by TruVitals
           </small>
         </div>

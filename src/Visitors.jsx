@@ -115,7 +115,7 @@ export function Tray({ items, close, toggle, booked }) {
       ) : !step ? (
         <>
           {items.map((t) => (
-            <div key={t.id} className="between border-b border-slate-200 pb-3">
+            <div key={t.id} className="between border-b border-orange-100 pb-3">
               <div>
                 <b>{t.name}</b>
                 <p>{t.prep}</p>
@@ -181,7 +181,7 @@ export function Receipt({ booking: b, close, track }) {
   const whatsapp = lab?.whatsapp_number || lab?.phone || settings.phone;
   return (
     <Modal title="Booking confirmed" close={close}>
-      <CheckCircle2 size={48} className="teal mx-auto" />
+      <CheckCircle2 size={48} className="success mx-auto" />
       <div className="text-center">
         <p>Booking ID</p>
         <h2 className="select-all">{b.booking_code || b.id}</h2>
