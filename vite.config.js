@@ -6,6 +6,8 @@ import patient from "./api/patient.js";
 import ai from "./api/ai.js";
 import reportAccess from "./api/report-access.js";
 import uploadPrescription from "./api/upload-prescription.js";
+import telegramLinkCode from "./api/telegram/link-code.js";
+import telegramWebhook from "./api/telegram/webhook.js";
 
 function routes(server) {
   for (const [route, handler] of Object.entries({
@@ -13,6 +15,8 @@ function routes(server) {
     patient,
     "report-access": reportAccess,
     "upload-prescription": uploadPrescription,
+    "telegram/link-code": telegramLinkCode,
+    "telegram/webhook": telegramWebhook,
   })) {
     server.middlewares.use("/api/" + route, async (req, res) => {
       res.status = (code) => {
@@ -24,6 +28,8 @@ function routes(server) {
         res.end(JSON.stringify(obj));
       };
       try {
+        const parsedUrl = new URL(req.url || "/", "http://localhost");
+        req.query = Object.fromEntries(parsedUrl.searchParams.entries());
         const chunks = [];
         let size = 0;
         for await (const c of req) {
@@ -32,7 +38,8 @@ function routes(server) {
             return res.status(413).json({ error: "Request too large." });
           chunks.push(c);
         }
-        req.body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
+        const rawBody = Buffer.concat(chunks).toString();
+        req.body = rawBody ? JSON.parse(rawBody) : {};
         await handler(req, res);
       } catch {
         res.status(400).json({ error: "Cannot process request." });
@@ -53,6 +60,9 @@ export default defineConfig(({ mode }) => {
     "TWILIO_ACCOUNT_SID",
     "TWILIO_AUTH_TOKEN",
     "TWILIO_VERIFY_SERVICE_SID",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_WEBHOOK_SECRET",
+    "VITE_TELEGRAM_BOT_USERNAME",
   ])
     if (env[name]) process.env[name] = env[name];
   return {

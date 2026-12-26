@@ -9,6 +9,11 @@ export const SUPABASE_ANON_KEY = String(
 ).trim();
 export const PUBLIC_SITE_URL = cleanUrl(import.meta.env.VITE_PUBLIC_SITE_URL);
 export const API_BASE_URL = cleanUrl(import.meta.env.VITE_API_BASE_URL);
+export const TELEGRAM_BOT_USERNAME = String(
+  import.meta.env.VITE_TELEGRAM_BOT_USERNAME || "",
+)
+  .trim()
+  .replace(/^@/, "");
 
 export const isLocalMode = !SUPABASE_URL || !SUPABASE_ANON_KEY;
 

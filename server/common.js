@@ -39,11 +39,31 @@ export function applyCors(req, res) {
   if (origin && allowedOrigins(req).has(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization",
   );
+}
+
+export function checkRateLimit(req, res, group, max = 20) {
+  const ip =
+    (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) ||
+    req.socket?.remoteAddress ||
+    "unknown";
+  const key = group + "-" + ip,
+    now = Date.now();
+  if (hits.size > 2000)
+    for (const [k, v] of hits) if (v.end < now) hits.delete(k);
+  if (!hits.has(key) || hits.get(key).end < now)
+    hits.set(key, { count: 0, end: now + 60000 });
+  if (++hits.get(key).count > max) {
+    res
+      .status(429)
+      .json({ error: "Too many attempts. Try again in a minute." });
+    return false;
+  }
+  return true;
 }
 
 export function permit(req, res, group, max = 20) {
@@ -63,23 +83,7 @@ export function permit(req, res, group, max = 20) {
     res.status(400).json({ error: "POST JSON required." });
     return false;
   }
-  const ip =
-    (process.env.VERCEL && req.headers["x-vercel-forwarded-for"]) ||
-    req.socket?.remoteAddress ||
-    "unknown";
-  const key = group + "-" + ip,
-    now = Date.now();
-  if (hits.size > 2000)
-    for (const [k, v] of hits) if (v.end < now) hits.delete(k);
-  if (!hits.has(key) || hits.get(key).end < now)
-    hits.set(key, { count: 0, end: now + 60000 });
-  if (++hits.get(key).count > max) {
-    res
-      .status(429)
-      .json({ error: "Too many attempts. Try again in a minute." });
-    return false;
-  }
-  return true;
+  return checkRateLimit(req, res, group, max);
 }
 
 export function serverDB() {

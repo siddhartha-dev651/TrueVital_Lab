@@ -1,5 +1,6 @@
 import { Zones } from "./Scheduling";
 import { Batches } from "./StaffTools";
+import TelegramAlerts from "./TelegramAlerts";
 import { usableStock } from "./lib/operations";
 import { useState } from "react";
 import { Download, Plus, Pencil, Upload, X } from "lucide-react";
@@ -337,7 +338,10 @@ export function Settings() {
           Save Settings
         </button>
       </form>
-      <Zones />
+      <div className="stack">
+        <Zones />
+        <TelegramAlerts />
+      </div>
     </div>
   );
 }

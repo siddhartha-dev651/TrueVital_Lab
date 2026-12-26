@@ -21,6 +21,7 @@ import {
 import {
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
+  TELEGRAM_BOT_USERNAME,
   isLocalMode,
   apiUrl,
 } from "./env.js";
@@ -1854,4 +1855,82 @@ export function download(blob, name) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+// ============================================================================
+// Internal Staff / Owner Telegram Bot Alerts (Phase 1)
+// ============================================================================
+
+async function telegramRequest(method, path, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (!local) {
+    const token = (await (await db()).auth.getSession()).data.session
+      ?.access_token;
+    if (token) headers.Authorization = "Bearer " + token;
+  }
+  const res = await fetch(apiUrl(path), {
+    method,
+    headers,
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.headers.get("content-type")?.includes("json")) {
+    throw Error("Telegram service unavailable. Check API configuration.");
+  }
+  const result = await res.json();
+  if (!res.ok) {
+    const err = Error(result.error || "Telegram request failed.");
+    err.payload = result;
+    throw err;
+  }
+  return result;
+}
+
+export async function listTelegramLinks(labId) {
+  const targetLabId = labId || getSelectedLabId();
+  if (local) {
+    const data = read();
+    return {
+      botUsername: TELEGRAM_BOT_USERNAME || "YourTruVitalsBot",
+      links: (data.telegram_links || []).filter(
+        (l) => l.lab_id === targetLabId && l.is_active !== false,
+      ),
+      localDemo: true,
+    };
+  }
+  const qs = targetLabId ? `?labId=${encodeURIComponent(targetLabId)}` : "";
+  return telegramRequest("GET", "telegram/link-code" + qs);
+}
+
+export async function generateTelegramLinkCode(labId) {
+  const targetLabId = labId || getSelectedLabId();
+  if (local) {
+    const num = 1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+    return {
+      code: "TVL-" + num,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      botUsername: TELEGRAM_BOT_USERNAME || "YourTruVitalsBot",
+      localDemo: true,
+    };
+  }
+  return telegramRequest("POST", "telegram/link-code", { labId: targetLabId });
+}
+
+export async function disconnectTelegramLink(labId, linkId) {
+  const targetLabId = labId || getSelectedLabId();
+  if (local) {
+    const data = read();
+    const row = (data.telegram_links || []).find(
+      (l) => l.id === linkId && l.lab_id === targetLabId,
+    );
+    if (row) {
+      row.is_active = false;
+      write(data);
+    }
+    return { ok: true, disconnectedId: linkId };
+  }
+  return telegramRequest("DELETE", "telegram/link-code", {
+    labId: targetLabId,
+    linkId,
+  });
 }

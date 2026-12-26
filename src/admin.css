@@ -1,8 +1,19 @@
+.admin {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
 .admin .top > .wrap {
   min-height: 72px;
   height: auto;
   padding-block: 10px;
   gap: 12px;
+}
+.admin .top select {
+  max-width: 190px;
+  min-width: 0;
 }
 .admin .switch button {
   white-space: nowrap;
@@ -10,13 +21,18 @@
 .admin main {
   padding: 28px max(env(safe-area-inset-right), 0px) calc(90px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left), 0px);
   gap: 24px;
+  min-width: 0;
+}
+.admin main > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .admin button,
 .admin a.outline,
 .admin a.primary,
 .admin label.outline,
 .admin select,
-.admin input {
+.admin input:not(.sr-only) {
   min-height: 42px;
 }
 @media (max-width: 700px) {
@@ -50,13 +66,33 @@
 .red {
   color: var(--danger);
 }
+.outline.red {
+  border-color: #fecaca;
+}
+.outline.red:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
 .adminTabs {
   display: flex;
-  overflow: auto;
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--line);
 }
+.adminTabs::-webkit-scrollbar {
+  display: none;
+}
 .adminTabs button {
-  padding: 14px 21px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 14px 18px;
   border-bottom: 3px solid transparent;
   font-weight: 750;
   color: var(--muted);

@@ -22,6 +22,15 @@
 html {
   scroll-padding-top: 90px;
 }
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
 button,
 a,
 label.outline {
@@ -209,14 +218,16 @@ label.outline:hover {
   color: var(--kesariya);
 }
 .top {
-  z-index: 20;
+  z-index: 30;
   position: sticky;
   top: 0;
+  width: 100%;
+  max-width: 100%;
   background: white;
   border-bottom: 1px solid #f5e6d3;
-  padding-top: env(safe-area-inset-top);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 .top > .wrap {
   height: 80px;
@@ -737,9 +748,9 @@ label {
   font-size: 13px;
   font-weight: 750;
 }
-input,
-textarea,
-select {
+input:not(.sr-only),
+textarea:not(.sr-only),
+select:not(.sr-only) {
   outline: none;
   background: white;
   border: 1px solid #d6d3d1;
@@ -751,6 +762,21 @@ select {
   font-size: 14px;
   font-weight: 550;
   accent-color: var(--accent);
+}
+input[type="file"].sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+label.outline {
+  position: relative;
+  overflow: hidden;
 }
 input:focus,
 textarea:focus,
@@ -1092,9 +1118,12 @@ input[type="checkbox"] {
     opacity: 0;
   }
   .chips {
-    margin-right: -4.7%;
-    padding: 17px 4.7% 17px 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 17px 0;
     gap: 8px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
   }
   .chips button {
     font-size: 13px;
@@ -1143,9 +1172,9 @@ input[type="checkbox"] {
     padding: 10px 12px;
     font-size: 13px;
   }
-  input,
-  select,
-  textarea {
+  input:not(.sr-only),
+  select:not(.sr-only),
+  textarea:not(.sr-only) {
     font-size: 16px;
   }
 }

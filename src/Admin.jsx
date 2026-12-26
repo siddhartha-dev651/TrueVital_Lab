@@ -1,5 +1,6 @@
 import { Audit, Scanner, Labels } from "./StaffTools";
 import QrStandee from "./QrStandee";
+import TelegramAlerts from "./TelegramAlerts";
 import { profileList, usableStock } from "./lib/operations";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -481,35 +482,28 @@ const isToday = (d) =>
   new Date(new Date(d).getTime() + 19800000).toISOString().slice(0, 10) ===
     today();
 
+function computeStats(bookings = [], inventory = []) {
+  return {
+    todayBookings: bookings.filter((x) => isToday(x.created_at)).length,
+    pendingHome: bookings.filter(pending).length,
+    reportsReady: bookings.filter((x) => x.status === "report_ready").length,
+    todayRevenue: bookings.reduce(
+      (sum, x) => sum + (x.paid && isToday(x.paid_at) ? Number(x.total || 0) : 0),
+      0,
+    ),
+    lowStock: inventory.filter((x) => usableStock(x) <= x.min_threshold).length,
+  };
+}
+
 function Metrics() {
-  const { bookings: b, inventory } = useLab();
+  const { bookings: b, inventory, cachedStats } = useLab();
+  const s = cachedStats || computeStats(b, inventory);
   const metrics = [
-    [
-      CalendarDays,
-      "Today's Bookings",
-      b.filter((x) => isToday(x.created_at)).length,
-    ],
-    [Truck, "Pending Home Collections", b.filter(pending).length],
-    [
-      FileCheck,
-      "Reports Ready",
-      b.filter((x) => x.status === "report_ready").length,
-    ],
-    [
-      IndianRupee,
-      "Today's Revenue",
-      money(
-        b.reduce(
-          (sum, x) => sum + (x.paid && isToday(x.paid_at) ? x.total : 0),
-          0,
-        ),
-      ),
-    ],
-    [
-      PackageOpen,
-      "Low Stock",
-      inventory.filter((x) => usableStock(x) <= x.min_threshold).length,
-    ],
+    [CalendarDays, "Today's Bookings", s.todayBookings],
+    [Truck, "Pending Home Collections", s.pendingHome],
+    [FileCheck, "Reports Ready", s.reportsReady],
+    [IndianRupee, "Today's Revenue", money(s.todayRevenue)],
+    [PackageOpen, "Low Stock", s.lowStock],
   ];
   return (
     <div className="metrics">
@@ -1018,75 +1012,228 @@ const tabs = {
   Catalog: { label: "Catalog", component: Catalog },
   Inventory: { label: "Inventory", component: Inventory },
   Team: { label: "Team / Collectors", component: Team },
+  Telegram: { label: "Telegram Alerts", component: TelegramAlerts },
   Settings: { label: "Settings", component: Settings },
   Audit: { label: "Audit", component: Audit },
 };
 
+const ADMIN_LAST_USER_KEY = "truvitals.admin.lastUser";
+const adminCacheKey = (userId) => "truvitals.admin.cache.v1." + userId;
+
+function stripDataUrl(val) {
+  return typeof val === "string" && val.startsWith("data:") ? "" : val;
+}
+
+function stripBookingForCache(b) {
+  return {
+    ...b,
+    prescription_path: stripDataUrl(b.prescription_path),
+    prescription: stripDataUrl(b.prescription),
+    report_pdf_path: stripDataUrl(b.report_pdf_path),
+    report: stripDataUrl(b.report),
+    reports: {},
+  };
+}
+
+function readAdminCache(preferredUserId) {
+  try {
+    const uid =
+      preferredUserId || localStorage.getItem(ADMIN_LAST_USER_KEY) || "";
+    if (!uid) return null;
+    const raw = localStorage.getItem(adminCacheKey(uid));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed?.user?.id ||
+      parsed.user.id !== uid ||
+      !parsed?.data?.lab ||
+      !Array.isArray(parsed?.myLabs) ||
+      !parsed.myLabs.length
+    )
+      return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeAdminCache(user, myLabs, chosen, data) {
+  try {
+    if (!user?.id || !chosen?.lab_id || !data?.lab) return;
+    const stats = computeStats(data.bookings, data.inventory);
+    const snapshot = {
+      user,
+      myLabs: myLabs.map((m) => ({
+        lab_id: m.lab_id,
+        role: m.role,
+        display_name: m.display_name,
+        lab: m.lab,
+      })),
+      activeLabId: chosen.lab_id,
+      role: chosen.role,
+      stats,
+      data: {
+        lab: data.lab,
+        settings: data.settings,
+        tests: data.tests || [],
+        bookings: (data.bookings || []).slice(0, 30).map(stripBookingForCache),
+        doctors: data.doctors || [],
+        inventory: data.inventory || [],
+        members: data.members || [],
+        invites: data.invites || [],
+        audit: [],
+      },
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(adminCacheKey(user.id), JSON.stringify(snapshot));
+    localStorage.setItem(ADMIN_LAST_USER_KEY, user.id);
+  } catch {
+    /* ignore storage quota failures */
+  }
+}
+
+function clearAdminCache(userId) {
+  try {
+    const uid = userId || localStorage.getItem(ADMIN_LAST_USER_KEY);
+    if (uid) localStorage.removeItem(adminCacheKey(uid));
+    localStorage.removeItem(ADMIN_LAST_USER_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export default function Admin({ notify }) {
-  const [auth, setAuth] = useState({
-    loading: true,
-    user: null,
-    myLabs: [],
-    activeLabId: "",
-    role: null,
-    data: null,
-    error: "",
+  const [auth, setAuth] = useState(() => {
+    const cached = readAdminCache();
+    if (cached) {
+      return {
+        loading: false,
+        refreshing: true,
+        fromCache: true,
+        user: cached.user,
+        myLabs: cached.myLabs,
+        activeLabId: cached.activeLabId,
+        role: cached.role,
+        stats: cached.stats,
+        data: cached.data,
+        error: "",
+      };
+    }
+    return {
+      loading: true,
+      refreshing: false,
+      fromCache: false,
+      user: null,
+      myLabs: [],
+      activeLabId: "",
+      role: null,
+      stats: null,
+      data: null,
+      error: "",
+    };
   });
   const [viewMode, setViewMode] = useState("desk");
   const [tab, setTab] = useState("Bookings");
   const [quick, showQuick] = useState(false);
   const version = useRef(0);
 
-  const loadWorkspace = useCallback(async (preferredLabId) => {
-    const id = ++version.current;
-    try {
-      const user = await currentUser();
-      if (!user) {
+  const loadWorkspace = useCallback(
+    async (preferredLabId) => {
+      const id = ++version.current;
+      try {
+        const user = await currentUser();
+        if (!user) {
+          clearAdminCache();
+          if (id === version.current)
+            setAuth({
+              loading: false,
+              refreshing: false,
+              fromCache: false,
+              user: null,
+              myLabs: [],
+              activeLabId: "",
+              role: null,
+              stats: null,
+              data: null,
+              error: "",
+            });
+          return;
+        }
+        // If another user signed in on this device, clear prior user's cache view.
+        const cachedForUser = readAdminCache(user.id);
+        if (cachedForUser && id === version.current && !preferredLabId) {
+          setAuth((prev) =>
+            prev.data && prev.user?.id === user.id
+              ? { ...prev, refreshing: true }
+              : {
+                  loading: false,
+                  refreshing: true,
+                  fromCache: true,
+                  user: cachedForUser.user,
+                  myLabs: cachedForUser.myLabs,
+                  activeLabId: cachedForUser.activeLabId,
+                  role: cachedForUser.role,
+                  stats: cachedForUser.stats,
+                  data: cachedForUser.data,
+                  error: "",
+                },
+          );
+        }
+        const myLabs = await listMyLabs();
+        if (!myLabs.length) {
+          clearAdminCache(user.id);
+          if (id === version.current)
+            setAuth({
+              loading: false,
+              refreshing: false,
+              fromCache: false,
+              user,
+              myLabs: [],
+              activeLabId: "",
+              role: null,
+              stats: null,
+              data: null,
+              error: "",
+            });
+          return;
+        }
+        const wanted = preferredLabId || getSelectedLabId();
+        const chosen = myLabs.find((m) => m.lab_id === wanted) || myLabs[0];
+        setSelectedLabId(chosen.lab_id);
+        const data = await loadData(chosen.role, chosen.lab_id);
+        writeAdminCache(user, myLabs, chosen, data);
         if (id === version.current)
           setAuth({
             loading: false,
-            user: null,
-            myLabs: [],
-            activeLabId: "",
-            role: null,
-            data: null,
-            error: "",
-          });
-        return;
-      }
-      const myLabs = await listMyLabs();
-      if (!myLabs.length) {
-        if (id === version.current)
-          setAuth({
-            loading: false,
+            refreshing: false,
+            fromCache: false,
             user,
-            myLabs: [],
-            activeLabId: "",
-            role: null,
-            data: null,
+            myLabs,
+            activeLabId: chosen.lab_id,
+            role: chosen.role,
+            stats: computeStats(data.bookings, data.inventory),
+            data,
             error: "",
           });
-        return;
+      } catch (e) {
+        if (id === version.current) {
+          setAuth((prev) => {
+            if (prev.data?.lab) {
+              notify?.("Showing saved dashboard — refresh failed");
+              return { ...prev, loading: false, refreshing: false };
+            }
+            return {
+              ...prev,
+              loading: false,
+              refreshing: false,
+              error: e.message,
+            };
+          });
+        }
       }
-      const wanted = preferredLabId || getSelectedLabId();
-      const chosen = myLabs.find((m) => m.lab_id === wanted) || myLabs[0];
-      setSelectedLabId(chosen.lab_id);
-      const data = await loadData(chosen.role, chosen.lab_id);
-      if (id === version.current)
-        setAuth({
-          loading: false,
-          user,
-          myLabs,
-          activeLabId: chosen.lab_id,
-          role: chosen.role,
-          data,
-          error: "",
-        });
-    } catch (e) {
-      if (id === version.current)
-        setAuth((prev) => ({ ...prev, loading: false, error: e.message }));
-    }
-  }, []);
+    },
+    [notify],
+  );
 
   useEffect(() => {
     loadWorkspace();
@@ -1108,7 +1255,9 @@ export default function Admin({ notify }) {
   }, [auth.activeLabId, auth.role, loadWorkspace]);
 
   const handleLogout = async () => {
+    const uid = auth.user?.id;
     await logout();
+    clearAdminCache(uid);
     setTab("Bookings");
     setViewMode("desk");
     await loadWorkspace();
@@ -1141,9 +1290,9 @@ export default function Admin({ notify }) {
   const lab = auth.data.lab;
   const isOwner = staff === "owner";
   const allowed = isOwner
-    ? Object.keys(tabs)
+    ? Object.keys(tabs).filter((k) => k !== "Telegram")
     : staff === "reception"
-      ? ["Bookings", "Scanner", "QrStandee"]
+      ? ["Bookings", "Scanner", "QrStandee", "Telegram"]
       : ["Bookings"];
   const current = allowed.includes(tab) ? tab : "Bookings";
   const View = tabs[current].component;
@@ -1153,6 +1302,7 @@ export default function Admin({ notify }) {
     <Context.Provider
       value={{
         ...auth.data,
+        cachedStats: auth.fromCache ? auth.stats : null,
         active: auth.data.tests.filter((t) => t.active),
         notify,
         refresh: () => loadWorkspace(auth.activeLabId),
@@ -1185,6 +1335,7 @@ export default function Admin({ notify }) {
                 <ExternalLink />
                 <span>Lab Page</span>
               </Link>
+              {auth.refreshing && <small className="badge">Syncing…</small>}
               {local && <small className="badge">Local demo</small>}
               <button
                 className="icon"

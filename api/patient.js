@@ -1,5 +1,6 @@
 import { patientAction } from "../server/otp.js";
 import { permit, serverDB, activeCatalog } from "../server/common.js";
+import { notifyLabTelegramBooking } from "../server/telegram.js";
 import { makeBooking, mobile, uid } from "../src/lib/model.js";
 export default async function handler(req, res) {
   const { action, input, query, pin, date, labId } = req.body || {};
@@ -41,7 +42,7 @@ export default async function handler(req, res) {
       if (!labId) return fail();
       const { data: lab, error: labErr } = await db
         .from("labs")
-        .select("id,home_fee_free_above,home_fee_amount,is_active")
+        .select("id,lab_name,home_fee_free_above,home_fee_amount,is_active")
         .eq("id", labId)
         .eq("is_active", true)
         .maybeSingle();
@@ -87,6 +88,12 @@ export default async function handler(req, res) {
             error: "Slot full or PIN unavailable. Select another time.",
           });
         throw error;
+      }
+      // Non-blocking instant Telegram staff alert (never fails customer booking)
+      try {
+        await notifyLabTelegramBooking(db, booking, lab);
+      } catch {
+        /* ignore Telegram errors */
       }
       return res.status(201).json(booking);
     }
